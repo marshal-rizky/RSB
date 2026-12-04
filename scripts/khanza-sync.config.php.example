@@ -1,0 +1,19 @@
+<?php
+// Salin ke khanza-sync.config.php (jangan di-commit).
+return [
+    // DB SIMRS Khanza di jaringan lokal RS. Pakai user MySQL READ-ONLY, contoh:
+    //   CREATE USER 'web_sync'@'localhost' IDENTIFIED BY '...';
+    //   GRANT SELECT ON sik.kamar TO 'web_sync'@'localhost';
+    //   GRANT SELECT ON sik.bangsal TO 'web_sync'@'localhost';
+    'khanza_dsn' => 'mysql:host=127.0.0.1;port=3306;dbname=sik;charset=utf8mb4',
+    'khanza_user' => 'web_sync',
+    'khanza_pass' => '',
+
+    // Endpoint website + API key dari: npm run db:key -- simrs-khanza
+    'endpoint' => 'https://<project>.vercel.app/api/beds-sync',
+    'api_key' => 'rsb_...',
+
+    // Opsional: ganti query bila struktur tabel Khanza RS berbeda.
+    // Harus menghasilkan kolom: bangsal, name, kelas, total, available (satu baris per kamar).
+    // 'query' => "SELECT ...",
+];
