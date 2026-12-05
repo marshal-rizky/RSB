@@ -1,56 +1,81 @@
-import type { ContentType } from '../utils/content';
-import { compressImage } from './compressImage';
+// CMS calls to the API. Any 401 sends the admin back to the login screen.
+import { ApiError, getContent, request, type ContentType, type ContentTypes } from '../lib/api';
+import { compressImage } from '../lib/image';
 
-export type Item = Record<string, unknown> & { id: string };
-export type User = { id: number; username: string };
-
-const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/+$/, '') || '.';
-const credentialsMode: RequestCredentials = import.meta.env.VITE_API_BASE_URL ? 'include' : 'same-origin';
-
-async function request<T>(url: string, init: RequestInit = {}): Promise<T> {
-  const fullUrl = url.startsWith('./') ? `${API_BASE}/${url.slice(2)}` : url;
-  const res = await fetch(fullUrl, { credentials: credentialsMode, ...init });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || `Gagal (${res.status})`);
-  return data as T;
+export interface User {
+  id: number;
+  username: string;
 }
 
-const json = (method: string, body: unknown): RequestInit => ({
-  method,
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify(body),
-});
-
-export const api = {
-  me: () => request<{ user: User | null }>('./api/auth'),
-  login: (username: string, password: string) =>
-    request<{ user: User }>('./api/auth', json('POST', { action: 'login', username, password })),
-  logout: () => request('./api/auth', json('POST', { action: 'logout' })),
-
-  list: (type: ContentType) => request<Item[]>(`./api/content?type=${type}&all=1`),
-  create: (type: ContentType, item: Omit<Item, 'id'>) =>
-    request<Item>(`./api/content?type=${type}`, json('POST', item)),
-  update: (type: ContentType, item: Item) =>
-    request<Item>(`./api/content?type=${type}&id=${encodeURIComponent(item.id)}`, json('PUT', item)),
-  remove: (type: ContentType, id: string) =>
-    request(`./api/content?type=${type}&id=${encodeURIComponent(id)}`, json('DELETE', {})),
-  reorder: (type: ContentType, ids: string[]) =>
-    request(`./api/content?type=${type}&action=reorder`, json('POST', { ids })),
-
-  upload: async (file: File) => {
-    const form = new FormData();
-    form.append('file', await compressImage(file));
-    return request<{ url: string }>('./api/upload', { method: 'POST', body: form });
-  },
-
-  // Saves the cover image of an Instagram/TikTok post as an upload (compressed like any upload).
-  saveVideoCover: async (videoUrl: string) => {
-    const res = await fetch(`${API_BASE}/api/video-thumb`, {
-      credentials: credentialsMode,
-      ...json('POST', { url: videoUrl }),
-    });
-    if (!res.ok) throw new Error(((await res.json().catch(() => ({}))) as { error?: string }).error || `Gagal (${res.status})`);
-    const blob = await res.blob();
-    return api.upload(new File([blob], 'sampul-video.jpg', { type: blob.type }));
-  },
+let onUnauthorized: () => void = () => {};
+export const setUnauthorizedHandler = (fn: () => void) => {
+  onUnauthorized = fn;
 };
+
+async function guard<T>(promise: Promise<T>): Promise<T> {
+  try {
+    return await promise;
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 401) onUnauthorized();
+    throw e;
+  }
+}
+
+export const getSession = () => request<{ user: User | null }>('GET', '/api/auth').then((r) => r.user);
+export const login = (username: string, password: string) =>
+  request<{ user: User }>('POST', '/api/auth', { action: 'login', username, password }).then((r) => r.user);
+export const logout = () => request<{ ok: true }>('POST', '/api/auth', { action: 'logout' });
+
+/** News is listed with all=1 so drafts show too. */
+export const list = <K extends ContentType>(type: K) => guard(getContent(type, type === 'news'));
+
+const url = (type: ContentType, extra = '') => `/api/content?type=${type}${extra}`;
+
+export const create = <K extends ContentType>(type: K, item: Omit<ContentTypes[K], 'id'>) =>
+  guard(request<ContentTypes[K]>('POST', url(type), item));
+
+/** PUT replaces the whole item, so always send it complete. */
+export const update = <K extends ContentType>(type: K, item: ContentTypes[K]) =>
+  guard(request<ContentTypes[K]>('PUT', url(type, `&id=${encodeURIComponent(item.id)}`), item));
+
+export const remove = (type: ContentType, id: string) =>
+  guard(request<{ ok: true }>('DELETE', url(type, `&id=${encodeURIComponent(id)}`), {}));
+
+export const reorder = (type: ContentType, ids: string[]) => guard(request<{ ok: true }>('POST', url(type, '&action=reorder'), { ids }));
+
+/** Compresses in the browser (max 300 KB), then uploads. Returns the stored image URL. */
+export async function uploadImage(file: Blob, name?: string): Promise<string> {
+  const compressed = await compressImage(file, name ?? (file instanceof File ? file.name : undefined));
+  const form = new FormData();
+  form.append('file', compressed);
+  let res: Response;
+  try {
+    res = await fetch('/api/upload', { method: 'POST', body: form, credentials: 'same-origin', cache: 'no-store' });
+  } catch {
+    throw new ApiError(0, 'Tidak dapat terhubung ke server. Periksa koneksi internet.');
+  }
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    const error = new ApiError(res.status, data?.error ?? `Upload gagal (${res.status})`);
+    if (res.status === 401) onUnauthorized();
+    throw error;
+  }
+  return String(data.url);
+}
+
+/** Cover image bytes of an Instagram/TikTok post (the API fetches it). */
+export async function fetchVideoCover(link: string): Promise<Blob> {
+  const res = await fetch('/api/video-thumb', {
+    method: 'POST',
+    credentials: 'same-origin',
+    cache: 'no-store',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ url: link }),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => null);
+    if (res.status === 401) onUnauthorized();
+    throw new ApiError(res.status, data?.error ?? 'Sampul video gagal diambil.');
+  }
+  return res.blob();
+}

@@ -1,0 +1,36 @@
+/* Design tokens (PLAN.md section 2). Colours come from the building and the Lemdiklat crest.
+   Red is reserved for the emergency department, as on the building where only the IGD canopy is red. */
+:root {
+  --putih: #ffffff;
+  --pasir: #e8dcc4;          /* facade panels: solid structural blocks, never a page wash */
+  --pasir-garis: #d4c4a4;
+  --pasir-muda: #f6f1e8;     /* hover and muted fills */
+  --tinta: #2a211e;          /* text, from the crest */
+  --tinta-2: #5e5550;        /* secondary text: 7.3:1 on white, 5.4:1 on pasir */
+  --maroon: #8a1c22;         /* brand: primary actions, links, active nav */
+  --maroon-tua: #6e151a;
+  --merah: #c8131b;          /* emergency only */
+  --emas: #d9a62e;           /* accents on dark grounds and the focus halo; never text on white */
+  --hijau: #1e6b45;          /* status "Tersedia" */
+  --amber: #8a5300;          /* status "Hampir penuh" */
+  --garis: #e4ddd3;
+
+  --serif: 'Literata Variable', Georgia, serif;
+  --sans: 'Public Sans Variable', system-ui, sans-serif;
+
+  /* Type scale: ratio 1.25 from 17px */
+  --t-0: 0.92rem;
+  --t-1: 1.0625rem;
+  --t-2: 1.3rem;
+  --t-3: 1.65rem;
+  --t-4: 2.05rem;
+  --t-5: 2.6rem;
+  --t-6: 3.3rem;
+
+  --radius-control: 6px;
+  --radius-media: 12px;
+
+  --wrap: 1200px;
+  --gutter: clamp(16px, 4vw, 32px);
+  --nav-bawah: 72px;
+}

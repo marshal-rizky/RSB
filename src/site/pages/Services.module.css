@@ -1,0 +1,28 @@
+.list {
+  list-style: none;
+  padding: 0;
+  margin-top: 2rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 clamp(32px, 5vw, 64px);
+}
+.list > li { padding: 1.75rem 0 2rem; border-top: 2px solid var(--tinta); }
+.list > li.emergency { border-top-color: var(--merah); }
+.list article { display: flex; flex-direction: column; align-items: flex-start; height: 100%; }
+
+.category { display: flex; align-items: center; gap: 0.5rem; font-size: 0.92rem; font-weight: 600; color: var(--maroon); }
+.category svg { width: 20px; height: 20px; }
+.emergency .category { color: var(--merah); }
+
+.list h2 { margin-top: 0.6rem; font-size: clamp(1.3rem, 2.4vw, 1.6rem); line-height: 1.25; }
+.description { margin-top: 0.75rem; color: var(--tinta-2); max-width: 62ch; }
+
+.features { margin-top: 1rem; padding-left: 1.2rem; display: grid; gap: 0.35rem; }
+.features li::marker { color: var(--maroon); }
+
+/* Pushed to the bottom so actions line up across a row, with at least 1.5rem above. */
+.action { margin-top: auto; padding-top: 1.5rem; }
+
+@media (max-width: 860px) {
+  .list { grid-template-columns: 1fr; }
+}

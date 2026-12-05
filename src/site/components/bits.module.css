@@ -1,0 +1,83 @@
+/* Doctor photo */
+.photo {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--photo-size, 76px);
+  height: var(--photo-size, 76px);
+  overflow: hidden;
+  border-radius: var(--radius-media);
+  background: var(--pasir);
+  color: var(--maroon);
+  font: 600 calc(var(--photo-size, 76px) * 0.3) var(--serif);
+}
+.photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; }
+
+/* Status label */
+.status { display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 600; }
+.shape { flex: none; width: 11px; height: 11px; }
+.dot { border-radius: 50%; background: currentColor; }
+.ring { border: 2px solid currentColor; border-radius: 50%; }
+.dash { height: 2px; background: currentColor; }
+.square { background: currentColor; }
+.practicing_now, .upcoming_today, .scheduled_day { color: var(--hijau); }
+.finished_today, .off_today { color: var(--tinta-2); }
+.full { color: var(--maroon); }
+
+/* Live number highlight: the one automatic motion on the site. */
+.flash { animation: flash 1.6s ease-out; border-radius: 4px; }
+@keyframes flash {
+  from { background: var(--emas); }
+  to { background: transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flash { animation: none; }
+}
+
+/* Filter chips */
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1.5px solid var(--pasir-garis);
+  border-radius: 999px;
+  background: var(--putih);
+  color: var(--tinta);
+  font-weight: 500;
+  cursor: pointer;
+}
+.chips button:hover { border-color: var(--tinta); }
+.chips button[aria-pressed='true'] { border-color: var(--tinta); background: var(--tinta); color: var(--putih); font-weight: 600; }
+.chipCount { font-size: 0.85rem; color: var(--tinta-2); }
+.chips button[aria-pressed='true'] .chipCount { color: var(--pasir); }
+
+/* News card */
+.news { display: block; color: var(--tinta); text-decoration: none; }
+.news:hover { color: var(--tinta); }
+.news:hover .newsTitle { text-decoration: underline; text-underline-offset: 4px; }
+.cover { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; border-radius: var(--radius-media); background: var(--pasir); }
+.cover img { width: 100%; height: 100%; object-fit: cover; }
+.placeholder { display: grid; place-items: center; height: 100%; color: var(--tinta-2); }
+.placeholder svg { width: 36px; height: 36px; }
+.videoTag {
+  position: absolute;
+  left: 0.6rem;
+  bottom: 0.6rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.6rem 0.2rem 0.45rem;
+  border-radius: var(--radius-control);
+  background: var(--tinta);
+  color: var(--putih);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.videoTag svg { width: 15px; height: 15px; fill: currentColor; }
+.meta { display: flex; flex-wrap: wrap; gap: 0 0.75rem; margin-top: 0.9rem; font-size: 0.88rem; color: var(--tinta-2); }
+.meta strong { color: var(--maroon); font-weight: 600; }
+.newsTitle { margin-top: 0.35rem; font-size: 1.2rem; line-height: 1.3; }
+.summary { display: block; margin-top: 0.5rem; font-size: 0.95rem; color: var(--tinta-2); }

@@ -49,7 +49,10 @@ export default handle(async (request) => {
 
   const now = nowIso();
   const ids = [...clean.keys()].map((lower) => `bed-${lower}`);
-  const existing = new Set((await query('SELECT id FROM beds WHERE id = ANY($1)', [ids])).map((r) => String(r.id)));
+  // Room class (kelas) is set in the CMS, not by SIMRS: keep it on rooms that already exist.
+  const existing = new Map(
+    (await query('SELECT id, kelas FROM beds WHERE id = ANY($1)', [ids])).map((r) => [String(r.id), String(r.kelas ?? '')]),
+  );
   let next = Number((await query('SELECT COALESCE(MAX(sort_order), -1) + 1 AS next FROM beds'))[0].next);
 
   const statements: Statement[] = [];
@@ -59,6 +62,7 @@ export default handle(async (request) => {
       code: r.code,
       type: r.ward,
       room: r.name,
+      kelas: existing.get(`bed-${lower}`) ?? '',
       total: r.total,
       available: r.available,
       source: 'simrs',

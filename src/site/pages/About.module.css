@@ -1,0 +1,57 @@
+.motto { padding: clamp(24px, 4vw, 40px) 0; border-top: 2px solid var(--tinta); border-bottom: 1px solid var(--garis); }
+.motto blockquote { margin: 0; font: italic 500 clamp(1.6rem, 4vw, 2.6rem) / 1.25 var(--serif); color: var(--maroon); max-width: 26ch; }
+.motto figcaption { margin-top: 1rem; max-width: 62ch; color: var(--tinta-2); }
+
+.kicker { font-weight: 600; color: var(--maroon); margin-bottom: 0.5rem; }
+
+.leader { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 64px); align-items: start; }
+.portrait img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: top; border-radius: var(--radius-media); background: var(--pasir); }
+.portrait figcaption { display: grid; gap: 0.15rem; margin-top: 0.9rem; font-size: 0.95rem; color: var(--tinta-2); }
+.portrait strong { font: 600 1.15rem / 1.35 var(--serif); color: var(--tinta); }
+.leader h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.2; }
+.welcome { margin: 1.25rem 0 0; display: grid; gap: 1rem; font: 400 1.08rem / 1.7 var(--serif); max-width: 66ch; }
+.welcome footer { font: 600 0.98rem / 1.5 var(--sans); color: var(--tinta-2); }
+.badges { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.5rem; }
+.badges li { padding: 0.3rem 0.8rem; background: var(--pasir); border-radius: var(--radius-control); font-weight: 600; font-size: 0.92rem; }
+
+.about { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: clamp(28px, 5vw, 64px); align-items: start; }
+.about h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.2; }
+.text { margin-top: 1rem; max-width: 66ch; }
+.highlights { list-style: none; padding: 0; display: grid; gap: 1rem; }
+.highlights li { display: grid; gap: 0.2rem; padding: 1.1rem 1.25rem; background: var(--pasir); border-top: 4px solid var(--tinta); }
+.highlights strong { font: 600 1.25rem var(--serif); }
+.highlights span { color: var(--tinta-2); }
+.building { width: 100%; height: clamp(220px, 34vw, 420px); margin-top: 2.5rem; object-fit: cover; object-position: 50% 70%; border-radius: var(--radius-media); background: var(--pasir); }
+
+.vision { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(28px, 5vw, 64px); }
+.vision h2 { font-size: clamp(1.5rem, 3vw, 2.05rem); }
+.visionText { margin-top: 1rem; font: italic 400 clamp(1.25rem, 2.4vw, 1.6rem) / 1.45 var(--serif); }
+.mission { margin-top: 1rem; padding: 0; list-style: none; counter-reset: misi; }
+.mission li { counter-increment: misi; display: grid; grid-template-columns: 2.25rem 1fr; gap: 0.5rem; padding: 0.75rem 0; border-top: 1px solid var(--garis); }
+.mission li::before { content: counter(misi); font: 600 1.3rem var(--serif); color: var(--maroon); }
+
+/* S.I.A.G.A: the first letters spell the value set, so they carry the information. */
+.values { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 2px solid var(--tinta); }
+.values li { display: grid; gap: 0.3rem; align-content: start; padding: 1.25rem 1rem 1.25rem 0; }
+.values li + li { padding-left: 1rem; border-left: 1px solid var(--garis); }
+.letter { font: 600 3.2rem / 1 var(--serif); color: var(--maroon); }
+.values strong { font-size: 1.1rem; }
+.values span:last-child { color: var(--tinta-2); font-size: 0.95rem; }
+
+.location { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(28px, 5vw, 64px); align-items: start; }
+.location h2 { font-size: clamp(1.5rem, 3vw, 2.05rem); }
+.location address { margin-top: 1rem; font: normal 400 1.15rem / 1.5 var(--serif); }
+.arrival { display: grid; gap: 0.7rem; margin-top: 1.25rem; }
+.arrival dt { font-weight: 600; font-size: 0.9rem; color: var(--tinta-2); }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+.map { width: 100%; height: 420px; border: 0; border-radius: var(--radius-media); background: var(--pasir); }
+
+@media (max-width: 960px) {
+  .values { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .values li, .values li + li { padding: 1.1rem 1rem 1.1rem 0; border-left: 0; border-bottom: 1px solid var(--garis); }
+}
+@media (max-width: 860px) {
+  .leader, .about, .vision, .location { grid-template-columns: 1fr; }
+  .portrait { max-width: 320px; }
+  .map { height: 300px; }
+}

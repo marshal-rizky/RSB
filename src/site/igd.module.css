@@ -1,0 +1,66 @@
+.dialog { width: min(660px, calc(100vw - 24px)); }
+
+.head {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.4rem 1.5rem;
+  background: var(--merah);
+  color: var(--putih);
+}
+.head h2 { font-size: clamp(1.3rem, 4vw, 1.55rem); }
+.head p { margin-top: 0.3rem; font-size: 0.95rem; }
+
+.close {
+  flex: none;
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border: 2px solid rgb(255 255 255 / 0.85);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--putih);
+  font-weight: 600;
+  cursor: pointer;
+}
+.close:hover { background: var(--putih); color: var(--merah); }
+
+.body { display: grid; gap: 1.4rem; padding: 1.5rem; }
+
+.calls { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.call, .callMain {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  border: 2px solid var(--merah);
+  border-radius: var(--radius-control);
+  color: var(--merah);
+  text-decoration: none;
+}
+.callMain { background: var(--merah); color: var(--putih); }
+.callMain:hover { background: #a50f16; color: var(--putih); }
+.call:hover { background: #fdf2f2; color: var(--merah); }
+.call svg, .callMain svg { width: 24px; height: 24px; flex: none; }
+.call span, .callMain span { display: grid; }
+.call small, .callMain small { font-size: 0.88rem; line-height: 1.35; }
+.call strong, .callMain strong { font: 600 1.3rem/1.2 var(--serif); }
+
+.subhead { font: 700 1rem var(--sans); letter-spacing: 0; margin-bottom: 0.7rem; }
+
+/* NHS-style care cards: the level is spelled out in the heading, the colour only repeats it. */
+.triage { list-style: none; padding: 0; display: grid; gap: 0.5rem; }
+.triage li { padding: 0.85rem 1rem; border-left: 8px solid; background: var(--pasir-muda); }
+.triage h4 { margin: 0; font-size: 1rem; }
+.triage p { font-size: 0.93rem; color: var(--tinta-2); margin-top: 0.2rem; }
+.triage .meaning { color: var(--tinta); }
+.triage .merah { border-color: var(--merah); }
+.triage .kuning { border-color: var(--emas); }
+.triage .hijau { border-color: var(--hijau); }
+
+.note { font-size: 0.95rem; color: var(--tinta-2); }
+
+@media (max-width: 560px) {
+  .calls { grid-template-columns: 1fr; }
+  .head, .body { padding-left: 1.1rem; padding-right: 1.1rem; }
+}

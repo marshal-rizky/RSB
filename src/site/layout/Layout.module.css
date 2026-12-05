@@ -1,0 +1,15 @@
+.skip {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 30;
+  padding: 0.6rem 1rem;
+  background: var(--tinta);
+  color: var(--putih);
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+.skip:focus { transform: none; color: var(--putih); }
+
+.main { display: block; }
+.main:focus { outline: none; }
