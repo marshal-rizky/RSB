@@ -143,6 +143,7 @@ Semua field selalu ada di respons GET. List dikirim sebagai array.
 | `code` | string | kode kamar (≤ 32). Kosong berarti dibuat dari nama ruang |
 | `type` | string | **ruang** (bangsal) tempat kamar dikelompokkan, contoh `Lantai 4` |
 | `room` | string | nomor atau nama kamar, contoh `401`, `VIP 1`, `406 (Isolasi)` |
+| `kelas` | string | kelas kamar: `1A` (1 bed per kamar), `1B` (2), `2` (3), `3` (4), `VIP` (1), atau kosong untuk kamar tanpa kelas (ICU, NICU, Perina). Nilai lain disimpan kosong. Diisi lewat CMS; sinkron SIMRS tidak mengubahnya. Kolom ini ditambahkan 6 Des 2026 lewat `ALTER TABLE beds ADD COLUMN IF NOT EXISTS kelas` di `db:setup` |
 | `total` | int | jumlah bed (inkubator untuk NICU/Perina), ≥ 0 |
 | `available` | int | bed kosong. Server membatasi ke 0 sampai `total` |
 | `percentage` | string | dihitung server, contoh `"50%"` |

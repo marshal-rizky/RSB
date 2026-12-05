@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { Phone, Siren } from 'lucide-react';
-import { BED_GROUPS, BEDS_ANCHOR, OTHER_BED_GROUP, PHONE_INFO } from '../../content/site';
-import { groupByNeed, groupWards, isStale, latestUpdate, roomLabel, type BedLevel, type NeedGroup } from '../../lib/beds';
+import { BED_CLASSES, BED_GROUPS, BEDS_ANCHOR, OTHER_BED_GROUP, PHONE_INFO } from '../../content/site';
+import { groupByClass, groupByNeed, groupWards, isStale, latestUpdate, roomLabel, type BedLevel, type NeedGroup } from '../../lib/beds';
 import { formatClock, formatDate } from '../../lib/time';
 import type { Bed } from '../../lib/types';
 import { useOpenIgd } from '../igd';
@@ -74,14 +74,7 @@ export function BedWidget({ beds, now }: { beds: Bed[] | null; now: Date }) {
                   <LiveNumber value={g.available} /> kosong dari {g.total}
                 </span>
               </p>
-              <ul className={s.wardList}>
-                {g.wards.map((w) => (
-                  <li key={w.type}>
-                    <span>{w.type}</span>
-                    <span className={w.available > 0 ? s.wardFree : s.wardNone}>{w.available > 0 ? `${w.available} ${w.unit} kosong` : 'Penuh'}</span>
-                  </li>
-                ))}
-              </ul>
+              <GroupSummary group={g} />
               <button type="button" className={`btn btn-outline ${s.more}`} aria-haspopup="dialog" onClick={() => setDetail(g.key)}>
                 Lihat ruang &amp; kamar
               </button>
@@ -109,9 +102,48 @@ export function BedWidget({ beds, now }: { beds: Bed[] | null; now: Date }) {
   );
 }
 
+const classLabel = (kelas: string) => BED_CLASSES.find((c) => c.value === kelas);
+
 /**
- * Detail of one group: a tile per ward in a strong colour for its level, and the rooms of the chosen
- * ward. By default only wards and rooms that still have a free bed are shown.
+ * Card body: free beds per room class (what BPJS patients look for: their entitled class), or per ward
+ * while no room in the group has a class yet (ICU, NICU...).
+ */
+function GroupSummary({ group }: { group: NeedGroup }) {
+  const classes = groupByClass(group.wards.flatMap((w) => w.rooms), BED_CLASSES);
+  if (classes.length) {
+    return (
+      <ul className={s.wardList} aria-label="Per kelas">
+        {classes.map((c) => {
+          const info = classLabel(c.kelas);
+          return (
+            <li key={c.kelas || 'lain'}>
+              <span>
+                {c.label}
+                {info && <small className={s.perRoom}>{info.beds} bed per kamar</small>}
+              </span>
+              <span className={c.available > 0 ? s.wardFree : s.wardNone}>{c.available > 0 ? `${c.available} kosong` : 'Penuh'}</span>
+            </li>
+          );
+        })}
+      </ul>
+    );
+  }
+  return (
+    <ul className={s.wardList}>
+      {group.wards.map((w) => (
+        <li key={w.type}>
+          <span>{w.type}</span>
+          <span className={w.available > 0 ? s.wardFree : s.wardNone}>{w.available > 0 ? `${w.available} ${w.unit} kosong` : 'Penuh'}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * Detail of one group: a tile per ward (lantai) in a strong colour for its level; the chosen ward's
+ * rooms are listed per class (kelas → nomor kamar). By default only wards and rooms that still have
+ * a free bed are shown.
  */
 function BedDetail({ group, onClose }: { group: NeedGroup; onClose: () => void }) {
   const panelId = useId();
@@ -173,18 +205,49 @@ function BedDetail({ group, onClose }: { group: NeedGroup; onClose: () => void }
             {rooms.length === 0 ? (
               <p className={s.none}>Tidak ada kamar kosong di ruang ini saat ini.</p>
             ) : (
-              <ul className={s.rooms}>
-                {rooms.map((r) => (
-                  <li key={r.id} className={r.available > 0 ? s.roomFree : s.roomFull}>
-                    <b>{roomLabel(r)}</b>
-                    {r.available > 0 ? `${r.available} dari ${r.total} kosong` : 'Penuh'}
-                  </li>
-                ))}
-              </ul>
+              <RoomsByClass rooms={rooms} />
             )}
           </>
         )}
       </div>
+    </div>
+  );
+}
+
+function RoomList({ rooms }: { rooms: Bed[] }) {
+  return (
+    <ul className={s.rooms}>
+      {rooms.map((r) => (
+        <li key={r.id} className={r.available > 0 ? s.roomFree : s.roomFull}>
+          <b>{roomLabel(r)}</b>
+          {r.available > 0 ? `${r.available} dari ${r.total} kosong` : 'Penuh'}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Rooms under a heading per class; a plain list while no room has a class. */
+function RoomsByClass({ rooms }: { rooms: Bed[] }) {
+  const classes = groupByClass(rooms, BED_CLASSES);
+  if (!classes.length) return <RoomList rooms={rooms} />;
+  return (
+    <div className={s.classes}>
+      {classes.map((c) => {
+        const info = classLabel(c.kelas);
+        return (
+          <section key={c.kelas || 'lain'} aria-label={c.label}>
+            <h4>
+              {c.label}
+              {info && <span>{info.beds} bed per kamar</span>}
+              <span>
+                {c.available} dari {c.total} kosong
+              </span>
+            </h4>
+            <RoomList rooms={c.rooms} />
+          </section>
+        );
+      })}
     </div>
   );
 }

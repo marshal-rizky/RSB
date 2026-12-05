@@ -332,3 +332,6 @@ label:has(> input[type='file']:focus-visible) { outline: 3px solid var(--tinta);
   .twoCols { grid-template-columns: 1fr; }
   .saveState { min-width: 0; flex-basis: 100%; }
 }
+
+/* Room class next to the room name in the bed board */
+.classTag { margin-left: 0.5rem; padding: 0.05rem 0.45rem; border-radius: var(--radius-control); background: var(--pasir); font-size: 0.82rem; font-weight: 600; }

@@ -54,6 +54,8 @@ export interface Bed {
   code: string;
   type: string;
   room: string;
+  /** Room class: "1A", "1B", "2", "3", "VIP", or "" when not set (ICU, NICU...). */
+  kelas: string;
   total: number;
   available: number;
   percentage: string;

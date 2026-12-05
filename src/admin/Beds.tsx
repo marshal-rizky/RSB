@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Minus, Plus } from 'lucide-react';
+import { BED_CLASSES } from '../content/site';
 import { bedUnit, roomLabel } from '../lib/beds';
 import { formatClock, formatDate } from '../lib/time';
 import type { Bed } from '../lib/types';
@@ -178,7 +179,10 @@ function BedRow({ bed, onLocal, onServer, onError, actions }: {
   return (
     <li>
       <div className={s.rowMain}>
-        <strong>Kamar {roomLabel(bed)}</strong>
+        <strong>
+          Kamar {roomLabel(bed)}
+          {classText(bed.kelas) && <span className={s.classTag}>{classText(bed.kelas)}</span>}
+        </strong>
         <span>
           {bed.source === 'simrs' ? 'SIMRS Khanza' : 'Manual (CMS)'}
           {Number.isNaN(updated) ? '' : `, ${formatDate(new Date(updated))} pukul ${formatClock(new Date(updated))} WIB`}
@@ -203,10 +207,14 @@ function BedRow({ bed, onLocal, onServer, onError, actions }: {
   );
 }
 
+const NO_CLASS = 'Tanpa kelas (ICU, NICU, Perina…)';
+const classText = (kelas: string) => BED_CLASSES.find((c) => c.value === kelas)?.label ?? '';
+
 function BedForm({ item, wards, onSaved, onCancel }: { item: Bed | null; wards: string[]; onSaved: (b: Bed) => void; onCancel: () => void }) {
   const [f, setF] = useState({
     type: item?.type ?? STANDARD_WARDS[0],
     room: item?.room ?? '',
+    kelas: item?.kelas ?? '',
     total: item?.total ?? 1,
     available: item?.available ?? 0,
   });
@@ -232,7 +240,7 @@ function BedForm({ item, wards, onSaved, onCancel }: { item: Bed | null; wards: 
     setBusy(true);
     setError('');
     try {
-      const payload = { type: f.type, room: f.room.trim(), total: f.total, available: f.available };
+      const payload = { type: f.type, room: f.room.trim(), kelas: f.kelas, total: f.total, available: f.available };
       onSaved(item ? await update('beds', { ...item, ...payload }) : await create('beds', { ...payload, code: '', percentage: '', source: 'cms', updatedAt: '' }));
     } catch (e) {
       setError((e as Error).message);
@@ -245,6 +253,17 @@ function BedForm({ item, wards, onSaved, onCancel }: { item: Bed | null; wards: 
     <FormDialog open title={item ? 'Ubah kamar' : 'Tambah kamar'} busy={busy} error={error} onCancel={onCancel} onSubmit={() => void submit()}>
       <SelectInput label="Ruang" required value={f.type} onChange={(type) => set({ type })} options={options} />
       <TextInput label="Nomor / nama kamar" required value={f.room} onChange={(room) => set({ room })} hint="Contoh: 401, VIP 1, 406 (Isolasi)" error={checked ? errors.room : ''} />
+      <SelectInput
+        label="Kelas"
+        value={classText(f.kelas) || NO_CLASS}
+        options={[...BED_CLASSES.map((c) => `${c.label}`), NO_CLASS]}
+        hint="Memilih kelas mengisi jumlah bed sesuai kelasnya (1A: 1, 1B: 2, Kelas 2: 3, Kelas 3: 4, VIP: 1). Angkanya tetap bisa diubah."
+        onChange={(label) => {
+          const c = BED_CLASSES.find((x) => x.label === label);
+          // A class sets the usual beds per room; free beds stay within that.
+          setF((x) => (c ? { ...x, kelas: c.value, total: c.beds, available: Math.min(x.available, c.beds) } : { ...x, kelas: '' }));
+        }}
+      />
       <div className={s.twoCols}>
         <NumberInput label={`Jumlah ${unit}`} required min={1} max={100} value={f.total} onChange={(total) => set({ total, available: Math.min(f.available, Number.isFinite(total) ? total : f.available) })} error={checked ? errors.total : ''} />
         <NumberInput label={`${unit === 'bed' ? 'Bed' : 'Inkubator'} kosong saat dicek`} required min={0} max={Math.min(100, f.total || 100)} value={f.available} onChange={(available) => set({ available })} error={checked ? errors.available : ''} />

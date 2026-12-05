@@ -56,6 +56,7 @@ const COLUMNS: Record<ContentType, Column[]> = {
     ['code', 'code', 'text'],
     ['type', 'type', 'text'], // ruang (ward), e.g. "Lantai 4"
     ['room', 'room', 'text'],
+    ['kelas', 'kelas', 'text'], // room class: "1A", "1B", "2", "3", "VIP", or "" when not set (ICU, NICU...)
     ['total', 'total', 'int'],
     ['available', 'available', 'int'],
     ['percentage', 'percentage', 'text', '0%'],
@@ -149,6 +150,7 @@ CREATE TABLE IF NOT EXISTS beds (
   code VARCHAR(32) NOT NULL DEFAULT '',
   type VARCHAR(100) NOT NULL,
   room VARCHAR(100) NOT NULL DEFAULT '',
+  kelas VARCHAR(16) NOT NULL DEFAULT '',
   total INT NOT NULL DEFAULT 0,
   available INT NOT NULL DEFAULT 0,
   percentage VARCHAR(16) NOT NULL DEFAULT '0%',
@@ -157,7 +159,13 @@ CREATE TABLE IF NOT EXISTS beds (
   created_at VARCHAR(32) NOT NULL,
   updated_at VARCHAR(32) NOT NULL
 );
+-- Added 6 Dec 2026: room class (kelas). Safe to run again, existing rows get an empty class.
+-- No semicolons in comments here: scripts/db.ts splits this text on them.
+ALTER TABLE beds ADD COLUMN IF NOT EXISTS kelas VARCHAR(16) NOT NULL DEFAULT '';
 `;
+
+/** Room classes, in display order. Anything else is stored as "" (no class). */
+export const BED_CLASSES = ['1A', '1B', '2', '3', 'VIP'];
 
 const parseList = (value: unknown): unknown[] => {
   if (Array.isArray(value)) return value;
@@ -215,6 +223,8 @@ export function normalize(type: ContentType, item: Record<string, unknown>): Rec
     out.available = available;
     out.percentage = `${total ? Math.round((available / total) * 100) : 0}%`;
     out.room = String(item.room ?? '').trim().slice(0, 100);
+    const kelas = String(item.kelas ?? '').trim();
+    out.kelas = BED_CLASSES.includes(kelas) ? kelas : '';
     out.code = String(item.code ?? '') || String(item.type ?? '').replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 32);
   }
   return out;

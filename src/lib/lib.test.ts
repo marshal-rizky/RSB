@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { bedLevel, bedUnit, groupByNeed, groupWards, isStale, latestUpdate } from './beds';
+import { bedLevel, bedUnit, groupByClass, groupByNeed, groupWards, isStale, latestUpdate } from './beds';
 import { newsIdFromParam, newsPath, slugify } from './slug';
 import { formatClock, formatDate, formatIsoDate, wib } from './time';
 import type { Bed } from './types';
 import { parseVideo } from './video';
 
 const bed = (type: string, room: string, total: number, available: number, updatedAt = ''): Bed => ({
-  id: `${type}-${room}`, code: '', type, room, total, available, percentage: '', source: 'cms', updatedAt,
+  id: `${type}-${room}`, code: '', type, room, kelas: '', total, available, percentage: '', source: 'cms', updatedAt,
 });
 
 describe('time (WIB)', () => {
@@ -69,6 +69,22 @@ describe('beds', () => {
       ['ibu', 0, 4, 'Penuh', ['NICU']],
       ['lain', 3, 3, 'Tersedia', ['Ruang Baru SIMRS']],
     ]);
+  });
+
+  it('sums rooms per class, unknown classes last, nothing when no class is set', () => {
+    const classes = [
+      { value: '1A', label: 'Kelas 1A' },
+      { value: '3', label: 'Kelas 3' },
+      { value: 'VIP', label: 'VIP' },
+    ];
+    const room = (room: string, kelas: string, total: number, available: number) => ({ ...bed('Lantai 4', room, total, available), kelas });
+    const rows = groupByClass([room('401', '3', 4, 1), room('402', '1A', 1, 0), room('403', '3', 4, 4), room('X', '', 2, 2)], classes);
+    expect(rows.map((r) => [r.label, r.available, r.total, r.level, r.rooms.length])).toEqual([
+      ['Kelas 1A', 0, 1, 'Penuh', 1],
+      ['Kelas 3', 5, 8, 'Tersedia', 2],
+      ['Lainnya', 2, 2, 'Tersedia', 1],
+    ]);
+    expect(groupByClass([room('401', '', 2, 1)], classes)).toEqual([]);
   });
 
   it('latest update compares times, not strings', () => {

@@ -24,6 +24,7 @@
 .wardList { list-style: none; padding: 0; margin-top: 0.9rem; border-top: 1px solid var(--pasir-garis); }
 .wardList li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.55rem 0; border-bottom: 1px solid var(--pasir-garis); font-size: 0.95rem; }
 .wardList li > span:first-child { font-weight: 600; }
+.perRoom { display: block; font-size: 0.82rem; font-weight: 400; color: var(--tinta-2); }
 .wardFree { flex: none; color: var(--hijau); font-weight: 600; }
 .wardNone { flex: none; color: var(--maroon); font-weight: 600; }
 .more { margin-top: auto; background: var(--putih); }
@@ -73,6 +74,9 @@
 
 .roomsPanel { padding-top: 0.5rem; border-top: 1px solid var(--garis); }
 .roomsPanel h3 { font: 700 1.05rem var(--sans); letter-spacing: 0; margin-bottom: 0.6rem; }
+.classes { display: grid; gap: 1rem; }
+.classes h4 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.9rem; margin: 0 0 0.5rem; font: 700 1rem var(--sans); }
+.classes h4 span { font-weight: 400; font-size: 0.88rem; color: var(--tinta-2); }
 .rooms { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.5rem; }
 .rooms li { padding: 0.6rem 0.8rem; border-radius: var(--radius-control); font-size: 0.92rem; }
 .rooms li b { display: block; font-size: 1.05rem; }

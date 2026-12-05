@@ -81,6 +81,15 @@ export const BED_GROUPS = [
 ];
 export const OTHER_BED_GROUP = { key: 'lain', title: 'Ruang lain', text: 'Ruang tambahan dari SIMRS' };
 
+/** Room classes (rawat inap → lantai → kelas → nomor kamar), with the usual number of beds per room. */
+export const BED_CLASSES = [
+  { value: '1A', label: 'Kelas 1A', beds: 1 },
+  { value: '1B', label: 'Kelas 1B', beds: 2 },
+  { value: '2', label: 'Kelas 2', beds: 3 },
+  { value: '3', label: 'Kelas 3', beds: 4 },
+  { value: 'VIP', label: 'VIP', beds: 1 },
+];
+
 export const FOOTER_CLINICS = [
   { to: '/layanan', label: 'Instalasi Gawat Darurat 24 Jam' },
   { to: '/jadwal-dokter', label: 'Poli Jantung & Pembuluh Darah' },
