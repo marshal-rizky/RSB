@@ -1157,7 +1157,7 @@
   {
    "id": "fac-1",
    "name": "CT-Scan 128 Slice Dual Source Ultra-Fast",
-   "category": "Diagnostik",
+   "category": "Penunjang",
    "tag": "Teknologi Unggulan 2026",
    "description": "Pemindaian resolusi ultra tinggi dengan dosis radiasi minimal, sanggup merekonstruksi pembuluh darah koroner jantung dan perfusi otak dalam hitungan detik.",
    "specs": [
@@ -1174,7 +1174,7 @@
   {
    "id": "fac-2",
    "name": "Laboratorium Forensik DNA & Toksikologi Klinik",
-   "category": "Penunjang Medis",
+   "category": "Penunjang",
    "tag": "DVI & Kedokteran Kepolisian",
    "description": "Fasilitas penunjang Kedokteran Kepolisian berstandar ISO 15189 untuk pengujian patologi molekuler, identifikasi biomolekuler, dan analisis laboratorium mediko-legal.",
    "specs": [
@@ -1188,7 +1188,7 @@
   {
    "id": "fac-3",
    "name": "Instalasi Gawat Darurat (IGD) Triage Siaga 24 Jam",
-   "category": "Kegawatdaruratan",
+   "category": "Penunjang",
    "tag": "Respon Cepat 24 Jam",
    "description": "Sistem triase berstandar Australian Triage Scale (ATS) dengan tim dokter spesialis trauma, ruang resusitasi bertekanan positif, dan akses helipad.",
    "specs": [
@@ -1202,7 +1202,7 @@
   {
    "id": "fac-4",
    "name": "Ruang Rawat Inap VVIP Bhayangkara Presisi",
-   "category": "Rawat Inap",
+   "category": "Umum",
    "tag": "Kenyamanan Paripurna",
    "description": "Fasilitas rawat inap berdesain modern klinis dengan smart patient room monitoring, ruang tunggu keluarga privat, sofa bed ergonomis, dan layanan nutrisi higienis terkurasi.",
    "specs": [

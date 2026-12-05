@@ -1,45 +1,29 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
-import tailwindcss from '@tailwindcss/vite'
+import { resolve } from 'node:path';
+import { defineConfig, type Connect, type Plugin } from 'vite';
+import react from '@vitejs/plugin-react';
 
-// https://vite.dev/config/
+// The backend API (cd backend && npm run dev:api). Set API_ORIGIN when it runs on another port.
+const API = process.env.API_ORIGIN || 'http://127.0.0.1:8080';
+
+// The CMS lives at /admin. Vite maps /admin/ to admin/index.html by itself, but not /admin without the slash.
+const toAdmin: Connect.NextHandleFunction = (req, _res, next) => {
+  if (req.url === '/admin' || req.url?.startsWith('/admin?')) req.url = `/admin/${req.url.slice(6)}`;
+  next();
+};
+const adminEntry = (): Plugin => ({
+  name: 'admin-entry',
+  configureServer: (server) => void server.middlewares.use(toAdmin),
+  configurePreviewServer: (server) => void server.middlewares.use(toAdmin),
+});
+
+const proxy = { '/api': API, '/uploads': API };
+
 export default defineConfig({
-  // Root-relative: news pages live at /berita/<id>, two levels deep, where ./assets would resolve wrongly.
-  base: '/',
-  plugins: [
-    react(),
-    tailwindcss(),
-  ],
-  build: {
-    rollupOptions: {
-      input: {
-        main: 'index.html',
-        admin: 'admin.html',
-      },
-    },
+  plugins: [react(), adminEntry()],
+  input: {
+    site: resolve(import.meta.dirname, 'index.html'),
+    admin: resolve(import.meta.dirname, 'admin/index.html'),
   },
-  server: {
-    host: '127.0.0.1',
-    port: 5173,
-    // Local API (npm run dev:api, stands in for Vercel Functions)
-    proxy: {
-      '/api': 'http://127.0.0.1:8080',
-    },
-    watch: {
-      ignored: [
-        '**/assets/**',
-        '**/dist/**',
-        '**/deploy/**',
-        '**/.data/**',
-        '**/__rzi_*',
-        '**/*.rar',
-        '**/*.zip',
-        '**/*.jfif',
-        '**/*.jpeg',
-        '**/*.jpg',
-        '**/*.png',
-        '**/*.webp',
-      ],
-    },
-  },
-})
+  server: { host: '127.0.0.1', port: 5173, strictPort: true, proxy },
+  preview: { host: '127.0.0.1', port: 4173, proxy },
+});

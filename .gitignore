@@ -40,3 +40,7 @@ Thumbs.db
 
 # Khanza sync config (DB password + API key)
 scripts/khanza-sync.config.php
+
+# Browser test output and local password notes
+.playwright-mcp/
+*.pass

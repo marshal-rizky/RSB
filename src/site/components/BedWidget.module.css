@@ -1,0 +1,86 @@
+.total { text-align: right; }
+.total p { margin: 0; font: 400 1.15rem var(--serif); color: var(--tinta); }
+.total b { font-size: 1.7rem; font-weight: 600; }
+.total small { display: block; font-size: 0.9rem; color: var(--tinta-2); }
+.stale strong { color: var(--amber); }
+.muted { font-size: 0.93rem; color: var(--tinta-2); }
+
+/* Level: text plus a shape (circle, diamond, square). */
+.level { display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 600; font-size: 0.95rem; }
+.level::before { content: ''; flex: none; width: 10px; height: 10px; background: currentColor; }
+.ok { color: var(--hijau); }
+.ok::before { border-radius: 50%; }
+.almost { color: var(--amber); }
+.almost::before { transform: rotate(45deg); }
+.full { color: var(--maroon); }
+
+/* A: one card per patient need */
+/* Cards in a row share one height; the action sits on the same baseline in every card. */
+.groups { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem; }
+.card { display: flex; flex-direction: column; padding: 1.25rem; background: var(--pasir); border-top: 5px solid var(--tinta); }
+.card h3 { font: 600 1.3rem var(--serif); }
+.status { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.9rem; margin-top: 0.9rem; font-size: 1.05rem; }
+.status b { font: 600 2rem var(--serif); }
+.wardList { list-style: none; padding: 0; margin-top: 0.9rem; border-top: 1px solid var(--pasir-garis); }
+.wardList li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.55rem 0; border-bottom: 1px solid var(--pasir-garis); font-size: 0.95rem; }
+.wardList li > span:first-child { font-weight: 600; }
+.wardFree { flex: none; color: var(--hijau); font-weight: 600; }
+.wardNone { flex: none; color: var(--maroon); font-weight: 600; }
+.more { margin-top: auto; background: var(--putih); }
+.wardList { margin-bottom: 1.25rem; }
+
+.actions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem 1.5rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--garis); }
+.actions p { max-width: 52ch; font-size: 0.92rem; color: var(--tinta-2); }
+.actions div { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+
+/* B: detail dialog with tiles in strong colours */
+.dialog { width: min(900px, calc(100vw - 24px)); }
+.detail { display: grid; gap: 1rem; padding: 1.25rem; }
+.detailHead { display: flex; justify-content: space-between; align-items: start; gap: 1rem; }
+.detailHead h2 { font-size: 1.45rem; }
+.filter { display: inline-flex; align-items: center; gap: 0.5rem; justify-self: start; font-weight: 500; cursor: pointer; }
+.filter input { width: 20px; height: 20px; accent-color: var(--maroon); }
+.pick { font-size: 0.93rem; color: var(--tinta-2); }
+.none { padding: 0.9rem 1rem; background: var(--pasir-muda); border-left: 4px solid var(--maroon); }
+
+.tiles { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); gap: 0.6rem; }
+.tile {
+  display: grid;
+  gap: 0.3rem;
+  width: 100%;
+  height: 100%;
+  padding: 0.9rem 1rem;
+  border: 3px solid transparent;
+  border-radius: var(--radius-control);
+  color: var(--putih);
+  text-align: left;
+  cursor: pointer;
+}
+/* White text on these: 6.5:1, 6.3:1 and 9.3:1 */
+.tile.ok { background: var(--hijau); color: var(--putih); }
+.tile.almost { background: var(--amber); color: var(--putih); }
+.tile.full { background: var(--maroon); color: var(--putih); }
+.tile:hover { filter: brightness(1.1); }
+.tile[aria-expanded='true'] { border-color: var(--tinta); box-shadow: 0 0 0 3px var(--emas); }
+.tileName { font-weight: 700; line-height: 1.3; }
+.tileCount { font-size: 0.92rem; }
+.tileCount b { font: 600 1.9rem var(--serif); margin-right: 0.15rem; }
+/* The level, spelled out, with its shape in white. */
+.tileLevel { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600; font-size: 0.92rem; }
+.tileLevel::before { content: ''; width: 10px; height: 10px; background: currentColor; }
+.tile.ok .tileLevel::before { border-radius: 50%; }
+.tile.almost .tileLevel::before { transform: rotate(45deg); }
+
+.roomsPanel { padding-top: 0.5rem; border-top: 1px solid var(--garis); }
+.roomsPanel h3 { font: 700 1.05rem var(--sans); letter-spacing: 0; margin-bottom: 0.6rem; }
+.rooms { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.5rem; }
+.rooms li { padding: 0.6rem 0.8rem; border-radius: var(--radius-control); font-size: 0.92rem; }
+.rooms li b { display: block; font-size: 1.05rem; }
+.roomFree { background: #e3f1e9; border: 2px solid var(--hijau); color: var(--tinta); }
+.roomFull { background: var(--pasir-muda); border: 2px solid var(--garis); color: var(--tinta-2); }
+
+@media (max-width: 640px) {
+  .total { text-align: left; }
+  .more { align-self: flex-start; }
+  .actions :global(.btn) { flex: 1 1 100%; }
+}

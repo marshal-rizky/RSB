@@ -1,28 +1,33 @@
-# RS Bhayangkara Tk. III Lemdiklat POLRI — Website & CMS
+# RS Bhayangkara Tk. III Lemdiklat POLRI: website & CMS
 
-Website rumah sakit (beranda, layanan, fasilitas, jadwal dokter, berita, pendaftaran) dengan panel admin (CMS) di `/admin`.
+Website rumah sakit (beranda, layanan, fasilitas, jadwal dokter, berita, pendaftaran Mobile JKN, tentang) dengan panel admin (CMS) di `/admin`. Satu project Vercel: hasil build statis Vite plus Vercel Functions di `api/`.
 
-- **Frontend:** React 19 + Vite 6 + Tailwind CSS 4 (SPA, URL per halaman lewat History API).
+- **Frontend:** React 19, React Router 8, Vite 8, CSS Modules. Output statis (SPA) dengan halaman prerender per path untuk title/meta.
 - **API:** Vercel Functions (TypeScript) di `api/`, kode bersama di `server/`.
-- **Database:** Postgres (Neon, lewat Vercel Marketplace). Saat development lokal: PGlite (Postgres di dalam Node, tanpa instalasi).
+- **Database:** Postgres (Neon). Saat development lokal: PGlite (Postgres di dalam Node, tanpa instalasi).
 - **Gambar upload:** Vercel Blob. Saat lokal: `public/uploads/`.
 
-Status: **pre-production / live demo** di domain `*.vercel.app` (diberi `X-Robots-Tag: noindex` agar tidak diindeks Google).
+Dokumen lengkap ada di `docs/`: fitur wajib (`FRONTEND.md`), API (`BACKEND.md`), teks dan konstanta (`CONTENT.md`), serta rencana dan keputusan desain (`PLAN.md`).
 
 ## Struktur
 
 | Path | Isi |
 |---|---|
-| `src/` | Aplikasi React (website + `src/admin` untuk CMS) |
+| `index.html`, `src/site/` | Website publik |
+| `admin/index.html`, `src/admin/` | CMS di `/admin` |
+| `src/lib/` | Logika bersama dengan uji: jadwal dokter (WIB), bed, embed video, slug, kompres gambar |
+| `src/content/` | Teks statis dan meta halaman (dari `docs/CONTENT.md`) |
+| `scripts/prerender.ts` | Setelah `vite build`: tulis `dist/<halaman>.html` dengan title/description/canonical masing-masing |
 | `api/content.ts` | CRUD konten: dokter, layanan, fasilitas, berita, bed |
 | `api/auth.ts` | Login/logout CMS (sesi di database, cookie `HttpOnly; SameSite=Strict`) |
-| `api/upload.ts` | Upload gambar JPG/PNG/WebP maks 300 KB (CMS mengompres otomatis) |
+| `api/upload.ts` | Upload gambar JPG/PNG/WebP maks 300 KB (CMS mengompres di browser) |
 | `api/video-thumb.ts` | Ambil sampul post Instagram/TikTok untuk berita |
-| `api/beds-sync.ts` | Endpoint sinkron ketersediaan bed dari SIMRS Khanza (`X-API-Key`) |
+| `api/beds-sync.ts` | Sinkron ketersediaan bed dari SIMRS Khanza (`X-API-Key`) |
 | `api/sitemap.ts` | `/sitemap.xml` (halaman + semua berita terbit) |
 | `server/` | Database, sesi, skema tabel, validasi gambar |
-| `data/seed.json` | Data awal: konten dari CMS website lama + jadwal dari PDF RS + data kamar hasil pendataan 4 Des 2026 |
+| `data/seed.json` | Data awal untuk `db:setup` |
 | `scripts/db.ts` | Setup tabel, isi data awal, buat admin, buat API key |
+| `scripts/dev-api.ts` | Server API lokal (port 8080) |
 | `scripts/khanza-beds-sync.php` | Dijalankan di jaringan RS: baca DB Khanza (read-only), kirim ringkasan bed ke `/api/beds-sync` |
 
 ## Development lokal
@@ -36,35 +41,35 @@ npm run dev:api                   # API lokal di :8080 (terminal 1)
 npm run dev                       # website di http://127.0.0.1:5173 (terminal 2), CMS di /admin
 ```
 
-PGlite hanya bisa dibuka satu proses: hentikan `dev:api` sebelum menjalankan `db:*`.
+- PGlite hanya bisa dibuka satu proses: hentikan `dev:api` sebelum menjalankan `db:*`.
+- API di port lain: `PORT=8090 npm run dev:api`, lalu `API_ORIGIN=http://127.0.0.1:8090 npm run dev`.
+- `npm run build` menjalankan typecheck (frontend dan API), build Vite, lalu prerender. `npm test` menjalankan uji Vitest.
 
 ## Deploy ke Vercel
 
-1. Import repo ini di Vercel (framework: Vite; `vercel.json` sudah mengatur build, rewrite, dan header).
-2. **Storage → Neon (Postgres)**: hubungkan ke project. Vercel menambahkan `DATABASE_URL`.
-3. **Storage → Blob**: buat store, hubungkan ke project. Vercel menambahkan `BLOB_READ_WRITE_TOKEN`.
-4. Dari komputer sendiri, isi database produksi (connection string Neon di `.env.production.local`, jangan di-commit):
-   ```bash
-   npx tsx --env-file=.env.production.local scripts/db.ts setup
-   npx tsx --env-file=.env.production.local scripts/db.ts admin admin
-   ```
-5. Redeploy.
+`vercel.json` mengatur build (`npm run build` ke `dist`), rewrite (`/sitemap.xml`, `/admin`, fallback SPA), header keamanan, dan region `sin1`. Env yang dibutuhkan: `DATABASE_URL` (Neon), `BLOB_READ_WRITE_TOKEN` (Vercel Blob), `SITE_URL` (opsional).
 
-`db:setup` tidak menimpa tabel yang sudah berisi, jadi aman dijalankan ulang.
+Isi database produksi dari komputer sendiri (connection string di `.env.production.local`, jangan di-commit):
+
+```bash
+npx tsx --env-file=.env.production.local scripts/db.ts setup
+npx tsx --env-file=.env.production.local scripts/db.ts admin admin
+```
+
+`db:setup` tidak menimpa tabel yang sudah berisi.
 
 ## Ketersediaan bed
 
-- Data disimpan **per kamar** dan ditampilkan **per ruang** (Lantai 4, Lantai 5, Kebidanan, Flamboyan Depan, Flamboyan Belakang (Kelas 3), ICU / HCU / Isolasi, NICU, Perina). Daftar ruang ada di `BED_WARDS` (`src/admin/schemas.ts`).
+- Data disimpan **per kamar** dan dikelompokkan **per ruang**. Di Beranda ruang dikelompokkan lagi per jenis perawatan (Rawat inap umum, Ibu & bayi, Intensif & isolasi); pemetaannya ada di `BED_GROUPS` (`src/content/site.ts`). Ruang yang belum dipetakan tampil di "Ruang lain".
 - Petugas mengubah lewat CMS → Ketersediaan Bed, atau otomatis dari SIMRS Khanza:
   ```bash
   npx tsx --env-file=.env.production.local scripts/db.ts key simrs-khanza   # key tampil sekali
   ```
-  Isi key dan URL `https://<project>.vercel.app/api/beds-sync` di `scripts/khanza-sync.config.php` (salin dari `.example`) di komputer RS, lalu jalankan `php scripts/khanza-beds-sync.php --dry-run` untuk cek.
-- Payload: `{"rooms":[{"code":"FLB-203","ward":"Flamboyan Belakang (Kelas 3)","name":"203","total":1,"available":0}]}`. Kamar dicocokkan lewat `code`.
+  Isi key dan URL `https://<domain>/api/beds-sync` di `scripts/khanza-sync.config.php` (salin dari `.example`) di komputer RS, lalu jalankan `php scripts/khanza-beds-sync.php --dry-run` untuk cek.
 - Website menandai "Data tertunda" bila tidak ada pembaruan lebih dari 2 jam.
 
 ## Keamanan
 
 - Repo ini publik: **jangan commit** `.env*`, `scripts/khanza-sync.config.php`, password, atau API key. Semua rahasia ada di Environment Variables Vercel.
 - Tidak ada password admin bawaan; admin dibuat lewat `scripts/db.ts admin`.
-- Sinkron Khanza memakai user MySQL read-only dan hanya mengirim jumlah bed. Port MySQL Khanza tidak perlu dibuka ke internet. Tidak ada data pasien yang dikirim.
+- Sinkron Khanza memakai user MySQL read-only dan hanya mengirim jumlah bed. Tidak ada data pasien yang dikirim.

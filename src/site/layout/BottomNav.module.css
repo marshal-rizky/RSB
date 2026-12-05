@@ -1,0 +1,47 @@
+.nav { display: none; }
+
+@media (max-width: 720px) {
+  .nav {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 20;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    min-height: var(--nav-bawah);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--garis);
+    background: var(--putih);
+  }
+  /* Keep page content clear of the fixed bar. */
+  :global(body) { padding-bottom: calc(var(--nav-bawah) + env(safe-area-inset-bottom)); }
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: end;
+  gap: 2px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--tinta-2);
+  font: 500 0.74rem/1.2 var(--sans);
+  text-decoration: none;
+  cursor: pointer;
+}
+.item svg { width: 22px; height: 22px; }
+.item[aria-current='page'] { color: var(--maroon); font-weight: 700; }
+
+.igd { color: var(--merah); font-weight: 700; }
+.igdIcon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-top: -24px;
+  border: 3px solid var(--putih);
+  border-radius: 50%;
+  background: var(--merah);
+  color: var(--putih);
+}
